@@ -109,6 +109,30 @@ describe('Carefield application authentication and role controls', () => {
     expect(screen.getByRole('button', { name: 'Record vaccination' })).toBeInTheDocument();
   });
 
+
+  it('opens an animal profile with its clinical and vaccination history', async () => {
+    localStorage.setItem('animal-health-token', 'staff-jwt');
+    localStorage.setItem('animal-health-role', 'STAFF');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/animals')) return jsonResponse([{ id: 7, name: 'Buddy', species: 'DOG', breed: 'Labrador', ownerName: 'Alex', ownerPhone: '555-0100', dateOfBirth: '2022-04-01', createdAt: '2025-01-02' }]);
+      if (url.endsWith('/dashboard/summary')) return jsonResponse({ totalAnimals: 1, registeredOwners: 1 });
+      if (url.endsWith('/clinical-records')) return jsonResponse([{ id: 3, animalId: 7, animalName: 'Buddy', visitDate: '2026-02-10', reason: 'Routine check', veterinarian: 'Dr Lee', clinicalNotes: 'Synthetic note' }]);
+      if (url.includes('/vaccinations')) return jsonResponse([{ id: 4, animalId: 7, animalName: 'Buddy', vaccineName: 'Demo vaccine', administeredOn: '2026-01-15', nextDueDate: '2027-01-15', administeredBy: 'Dr Lee' }]);
+      throw new Error('Unexpected request: ' + url);
+    });
+    render(<App />);
+    await screen.findByText('Animal patients');
+    fireEvent.click(screen.getByRole('button', { name: /Animal patients/ }));
+    await screen.findByText('Buddy');
+    fireEvent.click(screen.getByRole('button', { name: /View profile/ }));
+    expect(await screen.findByText('Animal health profile')).toBeInTheDocument();
+    expect(screen.getByText('Routine check')).toBeInTheDocument();
+    expect(screen.getByText('Synthetic note')).toBeInTheDocument();
+    expect(screen.getByText('Demo vaccine')).toBeInTheDocument();
+    expect(screen.getByText('Alex')).toBeInTheDocument();
+  });
+
   it('shows an authentication error when login fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       if (String(input).endsWith('/auth/login')) return jsonResponse({ message: 'Invalid username or password' }, 401);
