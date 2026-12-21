@@ -13,6 +13,7 @@ A portfolio-grade veterinary clinic management application built with **React + 
 - Dashboard summary and upcoming vaccination view
 - REST API validation and consistent error responses
 - JWT authentication, BCrypt password hashing, and role-based API permissions
+- Audit events for animal, clinical-record, and vaccination changes
 - Staff self-registration with least-privilege Staff role
 - PostgreSQL-ready backend, with H2 for quick local development
 - Unit tests and GitHub Actions CI
@@ -91,6 +92,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 |---|---|---|
 | POST | `/api/auth/register` | Register a Staff account (password must be at least 12 characters) |
 | POST | `/api/auth/login` | Authenticate and receive a JWT |
+| GET | `/api/audit?page=0&size=20` | Admin-only paginated audit history (newest first) |
 | GET | `/api/animals` | List animals; optional `q` and `species` filters |
 | GET | `/api/animals/{id}` | Get one animal |
 | POST | `/api/animals` | Register an animal |
@@ -106,6 +108,10 @@ mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 | GET | `/api/clinical-records/{id}` | Get one clinical record |
 | POST | `/api/clinical-records` | Create a clinical visit record |
 | DELETE | `/api/clinical-records/{id}` | Delete a clinical record |
+
+## Audit history
+
+The API writes an audit event in the same database transaction when an animal is created, updated, or deleted; a clinical record is created or deleted; or a vaccination is recorded. Each event stores the authenticated username (or `system` when no authenticated principal exists), action, entity type and ID, a short description, and creation timestamp. Only administrators can read the paginated audit endpoint. These rows are application audit records, not tamper-proof WORM storage; production deployments should restrict database write access and export logs to a separately controlled append-only system.
 
 ## Authentication and roles
 
