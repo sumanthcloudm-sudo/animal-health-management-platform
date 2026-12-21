@@ -49,7 +49,7 @@ animal-health-management-platform/
 
 ### Option A: Run the API and UI directly
 
-The default local profile uses an in-memory H2 database. Flyway applies the schema migration automatically when the API starts.
+The default local profile uses an in-memory H2 database. Hibernate creates and updates the local schema automatically. Flyway is disabled for H2 and enabled in the PostgreSQL production profile, where the versioned SQL migration runs before Hibernate validates the schema.
 
 Terminal 1:
 
@@ -66,7 +66,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The API is at http://localhost:8080 and its health endpoint is http://localhost:8080/actuator/health.
+Open http://localhost:5173. The API is at http://localhost:8080, Swagger UI is at http://localhost:8080/swagger-ui/index.html, the OpenAPI document is at http://localhost:8080/v3/api-docs, and the health endpoint is http://localhost:8080/actuator/health.
 
 The default JWT secret is for local development only. Set `JWT_SECRET` to a unique random value of at least 32 UTF-8 bytes before sharing the application.
 
@@ -130,7 +130,7 @@ This last command is destructive. Do not use it if you need to keep the local Po
 | POST | `/api/clinical-records` | Create a clinical visit record |
 | DELETE | `/api/clinical-records/{id}` | Delete a clinical record |
 
-## Audit history
+## API documentation\n\nSwagger UI is available at `http://localhost:8080/swagger-ui/index.html`. The OpenAPI JSON document is available at `/v3/api-docs`. Use the **Authorize** control in Swagger UI and enter `Bearer <token>` after logging in to test protected endpoints.\n\n## Audit history
 
 The API writes an audit event in the same database transaction when an animal is created, updated, or deleted; a clinical record is created or deleted; or a vaccination is recorded. Each event stores the authenticated username (or `system` when no authenticated principal exists), action, entity type and ID, a short description, and creation timestamp. Only administrators can read the paginated audit endpoint. These rows are application audit records, not tamper-proof WORM storage; production deployments should restrict database write access and export logs to a separately controlled append-only system.
 
