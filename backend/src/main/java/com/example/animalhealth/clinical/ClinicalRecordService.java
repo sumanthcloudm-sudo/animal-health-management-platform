@@ -20,7 +20,7 @@ public class ClinicalRecordService {
 
     @Transactional(readOnly = true)
     public List<ClinicalRecord> findAll(Long animalId) {
-        return animalId == null ? records.findAll() : records.findByAnimalIdOrderByVisitDateDesc(animalId);
+        return animalId == null ? records.findAll() : records.findByAnimal_IdOrderByVisitDateDesc(animalId);
     }
 
     @Transactional(readOnly = true)
