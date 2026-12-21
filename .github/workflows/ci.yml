@@ -32,4 +32,6 @@ jobs:
         with:
           node-version: '20'
       - run: npm install
+      - name: Run frontend tests
+        run: npm test
       - run: npm run build
