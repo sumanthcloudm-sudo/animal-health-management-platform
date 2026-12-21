@@ -133,7 +133,11 @@ This last command is destructive. Do not use it if you need to keep the local Po
 | POST | `/api/clinical-records` | Create a clinical visit record |
 | DELETE | `/api/clinical-records/{id}` | Delete a clinical record |
 
-## API documentation\n\nSwagger UI is available at `http://localhost:8080/swagger-ui/index.html`. The OpenAPI JSON document is available at `/v3/api-docs`. Use the **Authorize** control in Swagger UI and enter `Bearer <token>` after logging in to test protected endpoints.\n\n## Audit history
+## API documentation
+
+Swagger UI is available at `http://localhost:8080/swagger-ui/index.html`. The OpenAPI JSON document is available at `/v3/api-docs`. Use the **Authorize** control in Swagger UI and enter `Bearer <token>` after logging in to test protected endpoints.
+
+## Audit history
 
 The API writes an audit event in the same database transaction when an animal is created, updated, or deleted; a clinical record is created or deleted; or a vaccination is recorded. Each event stores the authenticated username (or `system` when no authenticated principal exists), action, entity type and ID, a short description, and creation timestamp. Only administrators can read the paginated audit endpoint. These rows are application audit records, not tamper-proof WORM storage; production deployments should restrict database write access and export logs to a separately controlled append-only system.
 
