@@ -2,9 +2,11 @@ package com.example.animalhealth.dashboard;
 
 import com.example.animalhealth.animal.AnimalRepository;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.util.Map;
 
 @RestController
+@SecurityRequirement(name = "bearerAuth")
 @RequestMapping("/api/dashboard")
 @CrossOrigin(origins = "http://localhost:5173")
 public class DashboardController {
