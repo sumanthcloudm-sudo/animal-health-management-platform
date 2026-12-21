@@ -133,6 +133,31 @@ describe('Carefield application authentication and role controls', () => {
     expect(screen.getByText('Alex')).toBeInTheDocument();
   });
 
+  it('shows dashboard vaccination and recent visit insights', async () => {
+    localStorage.setItem('animal-health-token', 'staff-jwt');
+    localStorage.setItem('animal-health-role', 'STAFF');
+    const dayOffset = (days: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/animals')) return jsonResponse([]);
+      if (url.endsWith('/dashboard/summary')) return jsonResponse({ totalAnimals: 0, registeredOwners: 0 });
+      if (url.endsWith('/clinical-records')) return jsonResponse([{ id: 20, animalId: 7, animalName: 'Buddy', visitDate: dayOffset(-4), reason: 'Recent check', veterinarian: 'Dr Lee' }]);
+      if (url.includes('/vaccinations')) return jsonResponse([
+        { id: 30, animalId: 7, animalName: 'Buddy', vaccineName: 'Due vaccine', administeredOn: dayOffset(-300), nextDueDate: dayOffset(10), administeredBy: 'Dr Lee' },
+        { id: 31, animalId: 7, animalName: 'Milo', vaccineName: 'Overdue vaccine', administeredOn: dayOffset(-400), nextDueDate: dayOffset(-5), administeredBy: 'Dr Lee' }
+      ]);
+      throw new Error('Unexpected request: ' + url);
+    });
+    render(<App />);
+    await screen.findByText('Good morning, Doctor');
+    expect(screen.getByText('OVERDUE VACCINATIONS')).toBeInTheDocument();
+    expect(screen.getByText('DUE IN NEXT 30 DAYS')).toBeInTheDocument();
+    expect(screen.getByText('VISITS IN LAST 30 DAYS')).toBeInTheDocument();
+    expect(screen.getByText('Recent check')).toBeInTheDocument();
+    expect(screen.getByText('Due vaccine')).toBeInTheDocument();
+    expect(screen.getByText('Overdue vaccine')).not.toBeInTheDocument();
+  });
+
   it('shows an authentication error when login fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       if (String(input).endsWith('/auth/login')) return jsonResponse({ message: 'Invalid username or password' }, 401);
