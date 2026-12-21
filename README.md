@@ -1,0 +1,120 @@
+# Animal Health Management Platform
+
+A portfolio-grade veterinary clinic management application built with **React + TypeScript** and **Java 21 + Spring Boot**. It models common animal-care workflows: registering animal patients, maintaining clinical records, tracking vaccinations, and reviewing upcoming care.
+
+> This is an independent educational portfolio project. It is not affiliated with, endorsed by, or an official product of Zoetis. Use synthetic data only; this application is not a medical device and does not provide veterinary diagnosis or treatment advice.
+
+## Features
+
+- Animal patient registry with search and species filtering
+- Register and update animal profiles
+- Record clinical visits and notes
+- Track vaccinations and due dates
+- Dashboard summary and upcoming vaccination view
+- REST API validation and consistent error responses
+- PostgreSQL-ready backend, with H2 for quick local development
+- Unit tests and GitHub Actions CI
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| UI | React, TypeScript, Vite |
+| API | Java 21, Spring Boot, Spring Web, Spring Data JPA, Bean Validation |
+| Database | H2 (local), PostgreSQL (Docker) |
+| Testing | JUnit 5, Mockito, Vitest, React Testing Library |
+| Engineering | OOP, SOLID, Strategy pattern, REST, Docker, GitHub Actions |
+
+## Repository layout
+
+```text
+animal-health-management-platform/
+├── backend/                 # Spring Boot REST API
+├── frontend/                # React + TypeScript web application
+├── docker-compose.yml       # PostgreSQL for local development
+└── .github/workflows/       # Continuous integration
+```
+
+## Prerequisites
+
+- Java 21
+- Node.js 20 or later and npm
+- Maven 3.9+ (or use the Maven wrapper if added)
+- Docker Desktop (optional; only needed for PostgreSQL)
+
+## Run locally
+
+### 1. Start the API (H2 profile)
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+API base URL: http://localhost:8080  
+Health endpoint: http://localhost:8080/actuator/health
+
+### 2. Start the web application
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in the terminal (normally http://localhost:5173).
+
+### 3. Use PostgreSQL (optional)
+
+From the repository root:
+
+```bash
+docker compose up -d db
+```
+
+Then start the backend with the PostgreSQL profile:
+
+```bash
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+## API overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/animals` | List animals; optional `q` and `species` filters |
+| GET | `/api/animals/{id}` | Get one animal |
+| POST | `/api/animals` | Register an animal |
+| PUT | `/api/animals/{id}` | Update an animal |
+| DELETE | `/api/animals/{id}` | Delete an animal |
+| GET | `/api/dashboard/summary` | Dashboard counts |
+| GET | `/api/vaccinations` | List vaccination records |
+| POST | `/api/vaccinations` | Record a vaccination |
+
+## Engineering practices demonstrated
+
+- **Encapsulation:** domain entities protect their state through constructors and methods.
+- **Abstraction:** service interfaces separate API orchestration from persistence.
+- **Polymorphism / Strategy:** vaccination status calculation is delegated to a strategy contract.
+- **SOLID:** controllers remain thin; business rules live in services; dependencies are injected.
+- **Validation:** request DTOs validate input at the API boundary.
+- **Testing:** service and UI behavior are covered by automated tests.
+
+## Sample data
+
+The application starts with an empty database. Register a few synthetic animal records from the UI to explore the workflow.
+
+## Roadmap
+
+- [ ] Authentication and role-based authorization
+- [ ] Audit history for clinical record changes
+- [ ] Pagination and advanced filtering
+- [ ] Production deployment and observability
+- [ ] End-to-end browser tests
+
+## License
+
+MIT
