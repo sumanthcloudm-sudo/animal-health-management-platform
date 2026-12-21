@@ -1,39 +1,89 @@
-import { useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, Cat, Dog, PawPrint, Plus, Search, ShieldCheck, Syringe, Users, X } from 'lucide-react';
-import { animalApi, dashboardApi, type Animal, type AnimalInput, type Species } from './api';
+import { FormEvent, useEffect, useState } from 'react';
+import { Activity, ArrowUpRight, Cat, Dog, PawPrint, Plus, Search, ShieldCheck, Syringe, Users, X, ClipboardList, CalendarDays } from 'lucide-react';
+import { animalApi, clinicalApi, vaccinationApi, dashboardApi, type Animal, type AnimalInput, type ClinicalRecord, type ClinicalRecordInput, type Vaccination, type VaccinationInput, type Species } from './api';
 
+type Page = 'overview' | 'animals' | 'clinical' | 'vaccinations';
 const species: Species[] = ['DOG','CAT','CATTLE','HORSE','SHEEP','GOAT','OTHER'];
-const label = (s:string) => s[0] + s.slice(1).toLowerCase();
+const label=(s:string)=>s[0]+s.slice(1).toLowerCase();
+const today=()=>new Date().toISOString().slice(0,10);
 
-function PatientForm({save,close}:{save:(x:AnimalInput)=>Promise<void>;close:()=>void}) {
-  const [data,setData]=useState({name:'',species:'DOG' as Species,breed:'',dateOfBirth:'',ownerName:'',ownerPhone:''});
-  const [error,setError]=useState(''); const [busy,setBusy]=useState(false);
-  const set=(k:keyof typeof data,v:string)=>setData(p=>({...p,[k]:v}));
-  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{await save({...data,dateOfBirth:data.dateOfBirth||undefined,breed:data.breed||undefined,ownerPhone:data.ownerPhone||undefined});close();}catch(x){setError(x instanceof Error?x.message:'Unable to save');}finally{setBusy(false);}}
-  return <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}><section className="modal" role="dialog" aria-modal="true"><header><div><small>NEW PATIENT</small><h2>Register an animal</h2></div><button className="icon-btn" onClick={close}><X/></button></header><form onSubmit={submit}>
-    <label>Animal name<input required value={data.name} onChange={e=>set('name',e.target.value)} placeholder="e.g. Luna"/></label>
-    <div className="two"><label>Species<select value={data.species} onChange={e=>set('species',e.target.value)}>{species.map(s=><option key={s}>{s}</option>)}</select></label><label>Breed<input value={data.breed} onChange={e=>set('breed',e.target.value)} placeholder="Breed"/></label></div>
-    <label>Date of birth<input type="date" max={new Date().toISOString().slice(0,10)} value={data.dateOfBirth} onChange={e=>set('dateOfBirth',e.target.value)}/></label>
-    <hr/><small>OWNER DETAILS</small><label>Owner name<input required value={data.ownerName} onChange={e=>set('ownerName',e.target.value)} placeholder="Full name"/></label>
-    <label>Phone<input value={data.ownerPhone} onChange={e=>set('ownerPhone',e.target.value)} placeholder="Optional"/></label>
-    {error&&<p className="error">{error}</p>}<footer><button type="button" className="secondary" onClick={close}>Cancel</button><button disabled={busy} className="primary">{busy?'Saving…':'Save patient'} <ArrowUpRight size={16}/></button></footer>
-  </form></section></div>;
+function Modal({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){
+ return <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close();}}><section className="modal" role="dialog" aria-modal="true"><header><div><small>CAREFIELD WORKSPACE</small><h2>{title}</h2></div><button className="icon-btn" onClick={close} aria-label="Close"><X/></button></header>{children}</section></div>;
 }
-
+function PatientForm({save,close}:{save:(x:AnimalInput)=>Promise<void>;close:()=>void}){
+ const [data,setData]=useState({name:'',species:'DOG' as Species,breed:'',dateOfBirth:'',ownerName:'',ownerPhone:''});
+ const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+ const set=(k:keyof typeof data,v:string)=>setData(p=>({...p,[k]:v}));
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{await save({...data,dateOfBirth:data.dateOfBirth||undefined,breed:data.breed||undefined,ownerPhone:data.ownerPhone||undefined});close();}catch(x){setError(x instanceof Error?x.message:'Unable to save');}finally{setBusy(false);}}
+ return <Modal title="Register an animal" close={close}><form onSubmit={submit}>
+ <label>Animal name<input required value={data.name} onChange={e=>set('name',e.target.value)}/></label>
+ <div className="two"><label>Species<select value={data.species} onChange={e=>set('species',e.target.value as Species)}>{species.map(s=><option key={s}>{s}</option>)}</select></label><label>Breed<input value={data.breed} onChange={e=>set('breed',e.target.value)}/></label></div>
+ <label>Date of birth<input type="date" max={today()} value={data.dateOfBirth} onChange={e=>set('dateOfBirth',e.target.value)}/></label><hr/><small>OWNER DETAILS</small>
+ <label>Owner name<input required value={data.ownerName} onChange={e=>set('ownerName',e.target.value)}/></label><label>Phone<input value={data.ownerPhone} onChange={e=>set('ownerPhone',e.target.value)}/></label>
+ {error&&<p className="error">{error}</p>}<footer><button type="button" className="secondary" onClick={close}>Cancel</button><button disabled={busy} className="primary">{busy?'Saving…':'Save patient'}</button></footer></form></Modal>;
+}
+function ClinicalForm({animals,save,close}:{animals:Animal[];save:(x:ClinicalRecordInput)=>Promise<void>;close:()=>void}){
+ const [data,setData]=useState({animalId:'',visitDate:today(),reason:'',clinicalNotes:'',assessment:'',carePlan:'',veterinarian:''});
+ const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+ const set=(k:keyof typeof data,v:string)=>setData(p=>({...p,[k]:v}));
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{await save({...data,animalId:Number(data.animalId),clinicalNotes:data.clinicalNotes||undefined,assessment:data.assessment||undefined,carePlan:data.carePlan||undefined});close();}catch(x){setError(x instanceof Error?x.message:'Unable to save');}finally{setBusy(false);}}
+ return <Modal title="Add clinical visit" close={close}><form onSubmit={submit}>
+ <label>Animal patient<select required value={data.animalId} onChange={e=>set('animalId',e.target.value)}><option value="">Select animal</option>{animals.map(a=><option key={a.id} value={a.id}>{a.name} · {label(a.species)}</option>)}</select></label>
+ <label>Visit date<input type="date" required value={data.visitDate} onChange={e=>set('visitDate',e.target.value)}/></label>
+ <label>Visit reason<input required maxLength={160} value={data.reason} onChange={e=>set('reason',e.target.value)} placeholder="Routine check-up"/></label>
+ <label>Clinical notes<textarea rows={3} value={data.clinicalNotes} onChange={e=>set('clinicalNotes',e.target.value)}/></label>
+ <label>Assessment<textarea rows={2} value={data.assessment} onChange={e=>set('assessment',e.target.value)}/></label>
+ <label>Care plan<textarea rows={2} value={data.carePlan} onChange={e=>set('carePlan',e.target.value)}/></label>
+ <label>Veterinarian<input required value={data.veterinarian} onChange={e=>set('veterinarian',e.target.value)}/></label>
+ {error&&<p className="error">{error}</p>}<footer><button type="button" className="secondary" onClick={close}>Cancel</button><button disabled={busy||animals.length===0} className="primary">{busy?'Saving…':'Save visit'}</button></footer></form></Modal>;
+}
+function VaccinationForm({animals,save,close}:{animals:Animal[];save:(x:VaccinationInput)=>Promise<void>;close:()=>void}){
+ const [data,setData]=useState({animalId:'',vaccineName:'',administeredOn:today(),nextDueDate:'',batchNumber:'',administeredBy:''});
+ const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+ const set=(k:keyof typeof data,v:string)=>setData(p=>({...p,[k]:v}));
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{await save({...data,animalId:Number(data.animalId),nextDueDate:data.nextDueDate||undefined,batchNumber:data.batchNumber||undefined});close();}catch(x){setError(x instanceof Error?x.message:'Unable to save');}finally{setBusy(false);}}
+ return <Modal title="Record vaccination" close={close}><form onSubmit={submit}>
+ <label>Animal patient<select required value={data.animalId} onChange={e=>set('animalId',e.target.value)}><option value="">Select animal</option>{animals.map(a=><option key={a.id} value={a.id}>{a.name} · {label(a.species)}</option>)}</select></label>
+ <label>Vaccine name<input required value={data.vaccineName} onChange={e=>set('vaccineName',e.target.value)}/></label>
+ <div className="two"><label>Administered on<input type="date" required value={data.administeredOn} onChange={e=>set('administeredOn',e.target.value)}/></label><label>Next due date<input type="date" min={data.administeredOn} value={data.nextDueDate} onChange={e=>set('nextDueDate',e.target.value)}/></label></div>
+ <label>Batch number<input value={data.batchNumber} onChange={e=>set('batchNumber',e.target.value)}/></label><label>Administered by<input required value={data.administeredBy} onChange={e=>set('administeredBy',e.target.value)}/></label>
+ {error&&<p className="error">{error}</p>}<footer><button type="button" className="secondary" onClick={close}>Cancel</button><button disabled={busy||animals.length===0} className="primary">{busy?'Saving…':'Save vaccination'}</button></footer></form></Modal>;
+}
 export default function App(){
- const [rows,setRows]=useState<Animal[]>([]); const [stats,setStats]=useState({totalAnimals:0,registeredOwners:0});
- const [query,setQuery]=useState(''); const [modal,setModal]=useState(false); const [error,setError]=useState(''); const [loading,setLoading]=useState(true);
- async function load(q=''){try{setError('');const [a,s]=await Promise.all([animalApi.list(q),dashboardApi.summary()]);setRows(a);setStats(s);}catch(e){setError(e instanceof Error?e.message:'Could not connect to API');}finally{setLoading(false);}}
- useEffect(()=>{void load();},[]);
- useEffect(()=>{const t=setTimeout(()=>void load(query),250);return()=>clearTimeout(t);},[query]);
- async function save(input:AnimalInput){await animalApi.create(input);await load(query);}
- async function remove(id:number){if(window.confirm('Delete this patient record?')){await animalApi.remove(id);await load(query);}}
- return <div className="layout"><aside className="sidebar"><div className="brand"><span><PawPrint/></span><b>carefield<small>ANIMAL HEALTH</small></b></div><p className="nav-label">WORKSPACE</p><div className="nav active"><Activity/> Overview</div><div className="nav"><PawPrint/> Animal patients</div><div className="nav"><Syringe/> Preventive care</div><div className="nav"><Users/> Owners</div><div className="side-bottom"><ShieldCheck/> <span><b>Private workspace</b><small>Use synthetic demo data</small></span></div></aside>
- <main><header className="top"><div><small>WORKSPACE / OVERVIEW</small><h1>Good morning, Doctor <span>✳</span></h1><p>Your animal care workspace at a glance.</p></div><button className="primary" onClick={()=>setModal(true)}><Plus size={17}/> Register patient</button></header>
- <section className="content"><div className="section-title"><div><small>PRACTICE SNAPSHOT</small><h2>Overview</h2></div><span>{new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date())}</span></div>
- <div className="stats"><article><div>Registered patients <PawPrint/></div><strong>{stats.totalAnimals}</strong><small>Animal profiles</small></article><article><div>Registered owners <Users/></div><strong>{stats.registeredOwners}</strong><small>Unique owners</small></article><article><div>Clinical records <Activity/></div><strong>Coming soon</strong><small>Next development module</small></article><article><div>Preventive care <Syringe/></div><strong>Coming soon</strong><small>Vaccination module roadmap</small></article></div>
- <section className="panel"><div className="panel-head"><div><small>PATIENT DIRECTORY</small><h2>Animal patients</h2></div><button className="link-btn" onClick={()=>setModal(true)}>Add patient <ArrowUpRight size={15}/></button></div><div className="search"><Search/><input aria-label="Search animals" placeholder="Search animal or owner…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
- {error&&<p className="error">{error}</p>}{loading?<p className="empty">Loading patient records…</p>:rows.length===0?<div className="empty"><PawPrint size={30}/><b>No animal records yet</b><span>Register your first patient to begin.</span><button className="secondary" onClick={()=>setModal(true)}>Add patient</button></div>:<div className="table-scroll"><table><thead><tr><th>ANIMAL</th><th>SPECIES</th><th>OWNER</th><th>REGISTERED</th><th></th></tr></thead><tbody>{rows.map(a=><tr key={a.id}><td><div className="animal"><span>{a.species==='CAT'?<Cat/>:<Dog/>}</span><b>{a.name}<small>{a.breed||'Breed not specified'}</small></b></div></td><td>{label(a.species)}</td><td>{a.ownerName}</td><td>{a.createdAt?new Date(a.createdAt).toLocaleDateString():'—'}</td><td><button className="icon-btn" aria-label={'Delete '+a.name} onClick={()=>void remove(a.id)}><X size={16}/></button></td></tr>)}</tbody></table></div>}</section>
- <div className="note"><ShieldCheck/><span><b>Responsible record keeping</b><small>This demo uses synthetic information. It does not provide veterinary diagnosis or treatment recommendations.</small></span></div><footer className="page-foot">CAREFIELD · INDEPENDENT PORTFOLIO PROJECT · NOT AFFILIATED WITH ZOETIS</footer>
- </section></main>{modal&&<PatientForm save={save} close={()=>setModal(false)}/>}</div>;
+ const [page,setPage]=useState<Page>('overview');
+ const [animals,setAnimals]=useState<Animal[]>([]);const [stats,setStats]=useState({totalAnimals:0,registeredOwners:0});
+ const [records,setRecords]=useState<ClinicalRecord[]>([]);const [vaccines,setVaccines]=useState<Vaccination[]>([]);
+ const [query,setQuery]=useState('');const [modal,setModal]=useState<'animal'|'clinical'|'vaccination'|null>(null);
+ const [error,setError]=useState('');const [loading,setLoading]=useState(true);
+ async function loadAll(q=''){
+  try{setError('');const [a,s,c,v]=await Promise.all([animalApi.list(q),dashboardApi.summary(),clinicalApi.list(),vaccinationApi.list()]);setAnimals(a);setStats(s);setRecords(c);setVaccines(v);}
+  catch(e){setError(e instanceof Error?e.message:'Could not connect to API');}
+  finally{setLoading(false);}
+ }
+ useEffect(()=>{void loadAll();},[]);
+ useEffect(()=>{const t=setTimeout(()=>void loadAll(query),250);return()=>clearTimeout(t);},[query]);
+ async function saveAnimal(x:AnimalInput){await animalApi.create(x);await loadAll(query);}
+ async function saveClinical(x:ClinicalRecordInput){await clinicalApi.create(x);await loadAll(query);}
+ async function saveVaccination(x:VaccinationInput){await vaccinationApi.create(x);await loadAll(query);}
+ async function removeAnimal(id:number){if(window.confirm('Delete this patient record?')){await animalApi.remove(id);await loadAll(query);}}
+ async function removeClinical(id:number){if(window.confirm('Delete this clinical record?')){await clinicalApi.remove(id);await loadAll(query);}}
+ const nav=(p:Page,icon:React.ReactNode,title:string)=><button className={'nav '+(page===p?'active':'')} onClick={()=>setPage(p)}>{icon}{title}</button>;
+ return <div className="layout"><aside className="sidebar"><div className="brand"><span><PawPrint/></span><b>carefield<small>ANIMAL HEALTH</small></b></div><p className="nav-label">WORKSPACE</p>
+ {nav('overview',<Activity/>,'Overview')}{nav('animals',<PawPrint/>,'Animal patients')}{nav('clinical',<ClipboardList/>,'Clinical records')}{nav('vaccinations',<Syringe/>,'Vaccinations')}
+ <div className="side-bottom"><ShieldCheck/><span><b>Private workspace</b><small>Use synthetic demo data</small></span></div></aside>
+ <main><header className="top"><div><small>WORKSPACE / {page.toUpperCase()}</small><h1>{page==='overview'?'Good morning, Doctor':page==='animals'?'Animal patients':page==='clinical'?'Clinical records':'Vaccination tracking'} <span>✳</span></h1><p>Manage animal care records in one workspace.</p></div>
+ <button className="primary" onClick={()=>setModal(page==='clinical'?'clinical':page==='vaccinations'?'vaccination':'animal')}><Plus size={17}/>{page==='clinical'?'Add visit':page==='vaccinations'?'Record vaccination':'Register patient'}</button></header>
+ <section className="content"><div className="section-title"><div><small>PRACTICE SNAPSHOT</small><h2>{page==='overview'?'Overview':page==='animals'?'Patient directory':page==='clinical'?'Visit history':'Vaccination history'}</h2></div><span>{new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date())}</span></div>
+ {page==='overview'&&<><div className="stats"><article><div>Registered patients <PawPrint/></div><strong>{stats.totalAnimals}</strong><small>Animal profiles</small></article><article><div>Registered owners <Users/></div><strong>{stats.registeredOwners}</strong><small>Unique owners</small></article><article><div>Clinical records <Activity/></div><strong>{records.length}</strong><small>Recorded visits</small></article><article><div>Vaccinations <Syringe/></div><strong>{vaccines.length}</strong><small>Recorded vaccinations</small></article></div>
+ <section className="panel"><div className="panel-head"><div><small>UPCOMING PREVENTIVE CARE</small><h2>Vaccinations due soon</h2></div><button className="link-btn" onClick={()=>setPage('vaccinations')}>View all <ArrowUpRight size={15}/></button></div><div className="table-scroll"><table><thead><tr><th>ANIMAL</th><th>VACCINE</th><th>NEXT DUE</th></tr></thead><tbody>{vaccines.filter(v=>v.nextDueDate&&v.nextDueDate>=today()).sort((a,b)=>(a.nextDueDate||'').localeCompare(b.nextDueDate||'')).slice(0,5).map(v=><tr key={v.id}><td>{v.animalName}</td><td>{v.vaccineName}</td><td>{v.nextDueDate}</td></tr>)}</tbody></table>{vaccines.filter(v=>v.nextDueDate&&v.nextDueDate>=today()).length===0&&<p className="empty">No upcoming vaccination dates recorded.</p>}</div></section></>}
+ {page==='animals'&&<section className="panel"><div className="panel-head"><div><small>PATIENT DIRECTORY</small><h2>Animal patients</h2></div></div><div className="search"><Search/><input aria-label="Search animals" placeholder="Search animal or owner…" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="table-scroll"><table><thead><tr><th>ANIMAL</th><th>SPECIES</th><th>OWNER</th><th>REGISTERED</th><th></th></tr></thead><tbody>{animals.map(a=><tr key={a.id}><td><div className="animal"><span>{a.species==='CAT'?<Cat/>:<Dog/>}</span><b>{a.name}<small>{a.breed||'Breed not specified'}</small></b></div></td><td>{label(a.species)}</td><td>{a.ownerName}</td><td>{a.createdAt?new Date(a.createdAt).toLocaleDateString():'—'}</td><td><button className="icon-btn" aria-label={'Delete '+a.name} onClick={()=>void removeAnimal(a.id)}><X size={16}/></button></td></tr>)}</tbody></table>{!loading&&animals.length===0&&<p className="empty">No animal records found. Register your first patient.</p>}</div></section>}
+ {page==='clinical'&&<section className="panel"><div className="panel-head"><div><small>CLINICAL HISTORY</small><h2>Veterinary visits</h2></div></div><div className="table-scroll"><table><thead><tr><th>VISIT DATE</th><th>ANIMAL</th><th>REASON</th><th>VETERINARIAN</th><th></th></tr></thead><tbody>{records.map(r=><tr key={r.id}><td>{r.visitDate}</td><td>{r.animalName}</td><td>{r.reason}</td><td>{r.veterinarian}</td><td><button className="icon-btn" aria-label="Delete clinical record" onClick={()=>void removeClinical(r.id)}><X size={16}/></button></td></tr>)}</tbody></table>{!loading&&records.length===0&&<p className="empty"><ClipboardList/>No clinical visits recorded yet.</p>}</div></section>}
+ {page==='vaccinations'&&<section className="panel"><div className="panel-head"><div><small>PREVENTIVE CARE</small><h2>Vaccination history</h2></div></div><div className="table-scroll"><table><thead><tr><th>ANIMAL</th><th>VACCINE</th><th>ADMINISTERED</th><th>NEXT DUE</th><th>ADMINISTERED BY</th></tr></thead><tbody>{vaccines.map(v=><tr key={v.id}><td>{v.animalName}</td><td>{v.vaccineName}</td><td>{v.administeredOn}</td><td>{v.nextDueDate||'Not set'}</td><td>{v.administeredBy}</td></tr>)}</tbody></table>{!loading&&vaccines.length===0&&<p className="empty"><Syringe/>No vaccinations recorded yet.</p>}</div></section>}
+ {error&&<p className="error">{error}</p>}{loading&&<p className="empty">Loading workspace data…</p>}
+ <div className="note"><ShieldCheck/><span><b>Responsible record keeping</b><small>Use synthetic demo information only. This portfolio application does not provide veterinary diagnosis or treatment recommendations.</small></span></div><div className="page-foot">CAREFIELD · INDEPENDENT PORTFOLIO PROJECT · NOT AFFILIATED WITH ZOETIS</div>
+ </section></main>
+ {modal==='animal'&&<PatientForm save={saveAnimal} close={()=>setModal(null)}/>}
+ {modal==='clinical'&&<ClinicalForm animals={animals} save={saveClinical} close={()=>setModal(null)}/>}
+ {modal==='vaccination'&&<VaccinationForm animals={animals} save={saveVaccination} close={()=>setModal(null)}/>}
+ </div>;
 }
