@@ -8,8 +8,8 @@ A portfolio-grade veterinary clinic management application built with **React + 
 
 - Animal patient registry with search and species filtering
 - Register and update animal profiles
-- Record clinical visits and notes
-- Track vaccinations and due dates
+- Record clinical visits and notes from the React workspace
+- Track vaccination history and upcoming due dates from the React workspace
 - Dashboard summary and upcoming vaccination view
 - REST API validation and consistent error responses
 - PostgreSQL-ready backend, with H2 for quick local development
