@@ -153,7 +153,7 @@ After completing the Docker Compose setup above, run these checks from the repos
 ```bash
 docker compose ps
 curl --fail http://localhost:3000/health
-curl --fail http://localhost:8080/actuator/health
+docker compose exec api curl --fail http://localhost:8080/actuator/health
 ```
 
 2. Register a test Staff account. Use a new username if you run this more than once:
