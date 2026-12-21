@@ -12,6 +12,8 @@ A portfolio-grade veterinary clinic management application built with **React + 
 - Track vaccination history and upcoming due dates from the React workspace
 - Dashboard summary and upcoming vaccination view
 - REST API validation and consistent error responses
+- JWT authentication, BCrypt password hashing, and role-based API permissions
+- Staff self-registration with least-privilege Staff role
 - PostgreSQL-ready backend, with H2 for quick local development
 - Unit tests and GitHub Actions CI
 
@@ -20,7 +22,7 @@ A portfolio-grade veterinary clinic management application built with **React + 
 | Layer | Technology |
 |---|---|
 | UI | React, TypeScript, Vite |
-| API | Java 21, Spring Boot, Spring Web, Spring Data JPA, Bean Validation |
+| API | Java 21, Spring Boot, Spring Web, Spring Data JPA, Bean Validation, Spring Security, JWT |
 | Database | H2 (local), PostgreSQL (Docker) |
 | Testing | JUnit 5, Mockito, Vitest, React Testing Library |
 | Engineering | OOP, SOLID, Strategy pattern, REST, Docker, GitHub Actions |
@@ -54,6 +56,8 @@ mvn spring-boot:run
 API base URL: http://localhost:8080  
 Health endpoint: http://localhost:8080/actuator/health
 
+For local development, the backend uses a development-only JWT secret. Set a strong `JWT_SECRET` environment variable (at least 32 UTF-8 bytes) before any shared or deployed use.
+
 ### 2. Start the web application
 
 In a second terminal:
@@ -85,6 +89,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| POST | `/api/auth/register` | Register a Staff account (password must be at least 12 characters) |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
 | GET | `/api/animals` | List animals; optional `q` and `species` filters |
 | GET | `/api/animals/{id}` | Get one animal |
 | POST | `/api/animals` | Register an animal |
@@ -101,6 +107,14 @@ mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 | POST | `/api/clinical-records` | Create a clinical visit record |
 | DELETE | `/api/clinical-records/{id}` | Delete a clinical record |
 
+## Authentication and roles
+
+- Send `Authorization: Bearer <token>` with protected API requests.
+- Public registration at `/api/auth/register` creates Staff users only; it never accepts a role from the caller.
+- Authenticated users can read animal, clinical, and vaccination data. Veterinarians and administrators can create clinical records and vaccinations. Only administrators can delete animal or clinical records.
+- Administrator accounts must be provisioned through a controlled operator process; do not expose public administrator registration.
+- For production, replace the local H2 database, set a unique high-entropy `JWT_SECRET` through a secret manager, enable HTTPS, and add token refresh/revocation and audit controls.
+
 ## Engineering practices demonstrated
 
 - **Encapsulation:** domain entities protect their state through constructors and methods.
@@ -116,6 +130,7 @@ The application starts with an empty database. Register a few synthetic animal r
 
 ## Roadmap
 
+- [ ] Add a controlled administrator-provisioning process (public registration creates Staff only)
 - [ ] Authentication and role-based authorization
 - [ ] Audit history for clinical record changes
 - [ ] Pagination and advanced filtering
