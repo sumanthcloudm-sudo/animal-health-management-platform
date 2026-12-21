@@ -24,7 +24,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
      SecurityContextHolder.getContext().setAuthentication(auth);
     }
-   }catch(JwtException|UsernameNotFoundException ex){SecurityContextHolder.clearContext();}
+   }catch(JwtException|IllegalArgumentException|UsernameNotFoundException ex){SecurityContextHolder.clearContext();}
   }
   chain.doFilter(request,response);
  }
