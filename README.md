@@ -198,6 +198,23 @@ docker compose down
 ```
 
 
+## 10-minute project demo
+
+Use synthetic animal and owner information only. Start the application with Docker Compose using the instructions in **Run locally → Option B**, then open `http://localhost:3000`. Prepare the demo accounts before the meeting: public registration creates a Staff account; use an operator-provisioned Veterinarian account to demonstrate clinical and vaccination entry, and an operator-provisioned Admin account to demonstrate audit history.
+
+| Time | Demonstration | What to explain |
+|---|---|---|
+| 0:00–1:00 | Architecture | React + TypeScript UI, Spring Boot REST API, PostgreSQL, Flyway migrations, Docker Compose, and GitHub Actions CI. |
+| 1:00–2:00 | Sign in | Register or sign in as Staff. Explain JWT authentication, BCrypt password hashing, and least-privilege public registration. |
+| 2:00–4:00 | Animal registry and profile | Register a synthetic animal, search/filter the registry, open its profile, and show owner details and linked history. |
+| 4:00–6:00 | Clinical and vaccination workflows | Sign in as Veterinarian. Add a clinical visit and vaccination, then show the animal-specific history filters and due-date information. |
+| 6:00–7:00 | Dashboard | Explain overdue vaccinations, vaccinations due in the next 30 days, recent visits, and the upcoming-care list. |
+| 7:00–8:30 | API and security | Open Swagger UI, authorize with a JWT, show a protected request, then explain that an unauthenticated request receives HTTP 401 and Staff cannot access Admin-only audit history. |
+| 8:30–9:15 | Audit history | Sign in as Admin and show the recorded change events. Explain that these are database audit records, not tamper-proof WORM storage. |
+| 9:15–10:00 | Automated quality checks | Show the successful GitHub Actions run: backend tests, frontend tests/build, Docker Compose PostgreSQL smoke test, and Playwright browser test. |
+
+**Demo tip:** Prepare the accounts and sample records in advance so the presentation focuses on the workflow rather than typing test data. If a Veterinarian or Admin account is not available, explain the role restrictions instead of claiming to demonstrate those privileged actions.
+
 ## Engineering practices demonstrated
 
 - **Encapsulation:** domain entities protect their state through constructors and methods.
