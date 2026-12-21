@@ -5,6 +5,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface VaccinationRepository extends JpaRepository<Vaccination, Long> {
-    List<Vaccination> findByAnimalIdOrderByAdministeredOnDesc(Long animalId);
+    List<Vaccination> findByAnimal_IdOrderByAdministeredOnDesc(Long animalId);
     List<Vaccination> findByNextDueDateBetweenOrderByNextDueDateAsc(LocalDate from, LocalDate to);
 }
