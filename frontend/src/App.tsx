@@ -78,7 +78,10 @@ export default function App(){
  const [records,setRecords]=useState<ClinicalRecord[]>([]);const [vaccines,setVaccines]=useState<Vaccination[]>([]);
  const [query,setQuery]=useState('');const [selectedAnimalId,setSelectedAnimalId]=useState('ALL');const [selectedProfileId,setSelectedProfileId]=useState<number|null>(null);const [modal,setModal]=useState<'animal'|'clinical'|'vaccination'|null>(null);
  const [error,setError]=useState('');const [loading,setLoading]=useState(true);
- const selectedProfile=animals.find(a=>a.id===selectedProfileId);\n const profileRecords=selectedProfileId===null?[]:records.filter(r=>r.animalId===selectedProfileId).sort((a,b)=>b.visitDate.localeCompare(a.visitDate));\n const profileVaccines=selectedProfileId===null?[]:vaccines.filter(v=>v.animalId===selectedProfileId).sort((a,b)=>b.administeredOn.localeCompare(a.administeredOn));\n const filteredRecords=selectedAnimalId==='ALL'?records:records.filter(r=>String(r.animalId)===selectedAnimalId);
+ const selectedProfile=animals.find(a=>a.id===selectedProfileId);
+  const profileRecords=selectedProfileId===null?[]:records.filter(r=>r.animalId===selectedProfileId).sort((a,b)=>b.visitDate.localeCompare(a.visitDate));
+  const profileVaccines=selectedProfileId===null?[]:vaccines.filter(v=>v.animalId===selectedProfileId).sort((a,b)=>b.administeredOn.localeCompare(a.administeredOn));
+  const filteredRecords=selectedAnimalId==='ALL'?records:records.filter(r=>String(r.animalId)===selectedAnimalId);
  const filteredVaccines=selectedAnimalId==='ALL'?vaccines:vaccines.filter(v=>String(v.animalId)===selectedAnimalId);
  async function loadAll(q=''){
   try{setError('');const [a,s,c,v]=await Promise.all([animalApi.list(q),dashboardApi.summary(),clinicalApi.list(),vaccinationApi.list()]);setAnimals(a);setStats(s);setRecords(c);setVaccines(v);}
