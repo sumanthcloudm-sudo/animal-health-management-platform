@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, Cat, Dog, PawPrint, Plus, Search, ShieldCheck, Syringe, Users, X, ClipboardList, CalendarDays } from 'lucide-react';
-import { animalApi, clinicalApi, vaccinationApi, dashboardApi, type Animal, type AnimalInput, type ClinicalRecord, type ClinicalRecordInput, type Vaccination, type VaccinationInput, type Species } from './api';
+import { authApi, animalApi, clinicalApi, vaccinationApi, dashboardApi, type Animal, type AnimalInput, type ClinicalRecord, type ClinicalRecordInput, type Vaccination, type VaccinationInput, type Species } from './api';
 
 type Page = 'overview' | 'animals' | 'clinical' | 'vaccinations';
 const species: Species[] = ['DOG','CAT','CATTLE','HORSE','SHEEP','GOAT','OTHER'];
@@ -49,7 +49,27 @@ function VaccinationForm({animals,save,close}:{animals:Animal[];save:(x:Vaccinat
  <label>Batch number<input value={data.batchNumber} onChange={e=>set('batchNumber',e.target.value)}/></label><label>Administered by<input required value={data.administeredBy} onChange={e=>set('administeredBy',e.target.value)}/></label>
  {error&&<p className="error">{error}</p>}<footer><button type="button" className="secondary" onClick={close}>Cancel</button><button disabled={busy||animals.length===0} className="primary">{busy?'Saving…':'Save vaccination'}</button></footer></form></Modal>;
 }
+
+function AuthPanel({onLogin}:{onLogin:(token:string)=>void}){
+ const [username,setUsername]=useState('');const [password,setPassword]=useState('');
+ const [register,setRegister]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');
+  try{const result=register?await authApi.register(username,password):await authApi.login(username,password);
+   localStorage.setItem('animal-health-token',result.token);localStorage.setItem('animal-health-role',result.role);onLogin(result.token);
+  }catch(x){setError(x instanceof Error?x.message:'Authentication failed');}finally{setBusy(false);}
+ }
+ return <main className="auth-shell"><section className="auth-card"><div className="brand auth-brand"><span><PawPrint/></span><b>carefield<small>ANIMAL HEALTH</small></b></div>
+ <small>SECURE PRACTICE WORKSPACE</small><h1>{register?'Create staff account':'Welcome back'}</h1><p>{register?'New registrations receive Staff access.':'Sign in to access animal care records.'}</p>
+ <form onSubmit={submit}><label>Username<input required minLength={3} maxLength={80} autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)}/></label>
+ <label>Password<input required type="password" minLength={register?12:1} autoComplete={register?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)}/></label>
+ {error&&<p className="error">{error}</p>}<button className="primary" disabled={busy}>{busy?'Please wait…':register?'Create staff account':'Sign in'}</button></form>
+ <button className="link-btn auth-toggle" onClick={()=>{setRegister(!register);setError('');}}>{register?'Already registered? Sign in':'New staff member? Create account'}</button>
+ <p className="auth-disclaimer">Demo workspace only. Use synthetic records, not real animal-owner or clinical information.</p>
+ </section></main>;
+}
+
 export default function App(){
+ const [token,setToken]=useState(()=>localStorage.getItem('animal-health-token')||'');
  const [page,setPage]=useState<Page>('overview');
  const [animals,setAnimals]=useState<Animal[]>([]);const [stats,setStats]=useState({totalAnimals:0,registeredOwners:0});
  const [records,setRecords]=useState<ClinicalRecord[]>([]);const [vaccines,setVaccines]=useState<Vaccination[]>([]);
@@ -67,10 +87,11 @@ export default function App(){
  async function saveVaccination(x:VaccinationInput){await vaccinationApi.create(x);await loadAll(query);}
  async function removeAnimal(id:number){if(window.confirm('Delete this patient record?')){await animalApi.remove(id);await loadAll(query);}}
  async function removeClinical(id:number){if(window.confirm('Delete this clinical record?')){await clinicalApi.remove(id);await loadAll(query);}}
+ if(!token)return <AuthPanel onLogin={setToken}/>;
  const nav=(p:Page,icon:React.ReactNode,title:string)=><button className={'nav '+(page===p?'active':'')} onClick={()=>setPage(p)}>{icon}{title}</button>;
  return <div className="layout"><aside className="sidebar"><div className="brand"><span><PawPrint/></span><b>carefield<small>ANIMAL HEALTH</small></b></div><p className="nav-label">WORKSPACE</p>
  {nav('overview',<Activity/>,'Overview')}{nav('animals',<PawPrint/>,'Animal patients')}{nav('clinical',<ClipboardList/>,'Clinical records')}{nav('vaccinations',<Syringe/>,'Vaccinations')}
- <div className="side-bottom"><ShieldCheck/><span><b>Private workspace</b><small>Use synthetic demo data</small></span></div></aside>
+ <div className="side-bottom"><button className="secondary" onClick={()=>{localStorage.removeItem("animal-health-token");localStorage.removeItem("animal-health-role");setToken("");}}>Sign out</button><ShieldCheck/><span><b>Private workspace</b><small>Use synthetic demo data</small></span></div></aside>
  <main><header className="top"><div><small>WORKSPACE / {page.toUpperCase()}</small><h1>{page==='overview'?'Good morning, Doctor':page==='animals'?'Animal patients':page==='clinical'?'Clinical records':'Vaccination tracking'} <span>✳</span></h1><p>Manage animal care records in one workspace.</p></div>
  <button className="primary" onClick={()=>setModal(page==='clinical'?'clinical':page==='vaccinations'?'vaccination':'animal')}><Plus size={17}/>{page==='clinical'?'Add visit':page==='vaccinations'?'Record vaccination':'Register patient'}</button></header>
  <section className="content"><div className="section-title"><div><small>PRACTICE SNAPSHOT</small><h2>{page==='overview'?'Overview':page==='animals'?'Patient directory':page==='clinical'?'Visit history':'Vaccination history'}</h2></div><span>{new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date())}</span></div>
