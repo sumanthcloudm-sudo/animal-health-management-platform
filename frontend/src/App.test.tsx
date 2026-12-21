@@ -150,12 +150,12 @@ describe('Carefield application authentication and role controls', () => {
     });
     render(<App />);
     await screen.findByText('Good morning, Doctor');
-    expect(screen.getByText('OVERDUE VACCINATIONS')).toBeInTheDocument();
-    expect(screen.getByText('DUE IN NEXT 30 DAYS')).toBeInTheDocument();
-    expect(screen.getByText('VISITS IN LAST 30 DAYS')).toBeInTheDocument();
-    expect(screen.getByText('Recent check')).toBeInTheDocument();
-    expect(screen.getByText('Due vaccine')).toBeInTheDocument();
-    expect(screen.getByText('Overdue vaccine')).not.toBeInTheDocument();
+    expect(await screen.findByText('Recent check')).toBeInTheDocument();
+    expect(await screen.findByText('Due vaccine')).toBeInTheDocument();
+    expect(screen.getByText('OVERDUE VACCINATIONS').nextElementSibling).toHaveTextContent('1');
+    expect(screen.getByText('DUE IN NEXT 30 DAYS').nextElementSibling).toHaveTextContent('1');
+    expect(screen.getByText('VISITS IN LAST 30 DAYS').nextElementSibling).toHaveTextContent('1');
+    expect(screen.queryByText('Overdue vaccine')).not.toBeInTheDocument();
   });
 
   it('shows an authentication error when login fails', async () => {
