@@ -26,7 +26,7 @@ public class VaccinationService {
             return vaccinations.findByNextDueDateBetweenOrderByNextDueDateAsc(today, today.plusDays(90));
         }
         return animalId == null ? vaccinations.findAll()
-            : vaccinations.findByAnimalIdOrderByAdministeredOnDesc(animalId);
+            : vaccinations.findByAnimal_IdOrderByAdministeredOnDesc(animalId);
     }
 
     public Vaccination create(VaccinationRequest request) {
