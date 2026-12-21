@@ -10,7 +10,10 @@ A portfolio-grade veterinary clinic management application built with **React + 
 - Register and update animal profiles
 - Record clinical visits and notes from the React workspace
 - Track vaccination history and upcoming due dates from the React workspace
-- Dashboard summary and upcoming vaccination view
+- Dashboard insights: overdue vaccinations, vaccinations due in the next 30 days, and visits in the last 30 days
+- Upcoming vaccination list and recent clinical-visit activity
+- Detailed animal profile with patient details, owner contact information, clinical history, and vaccination history
+- Animal-specific filters for clinical records and vaccination history
 - REST API validation and consistent error responses
 - JWT authentication, BCrypt password hashing, and role-based API permissions
 - Audit events for animal, clinical-record, and vaccination changes
@@ -25,7 +28,7 @@ A portfolio-grade veterinary clinic management application built with **React + 
 | UI | React, TypeScript, Vite |
 | API | Java 21, Spring Boot, Spring Web, Spring Data JPA, Bean Validation, Spring Security, JWT |
 | Database | H2 (local), PostgreSQL (Docker) |
-| Testing | JUnit 5, Mockito, Vitest, React Testing Library |
+| Testing | JUnit 5, Mockito, Vitest, React Testing Library, Playwright |
 | Engineering | OOP, SOLID, Strategy pattern, REST, Docker, GitHub Actions |
 
 ## Repository layout
@@ -211,9 +214,9 @@ The application starts with an empty database. Register a few synthetic animal r
 - [x] Audit history for animal, clinical, and vaccination changes
 - [x] PostgreSQL configuration and Flyway schema migration
 - [x] Docker Compose stack for PostgreSQL, API, and web UI
-- [ ] Pagination and advanced filtering
+- [ ] Server-side pagination and additional advanced filtering
 - [ ] Production cloud deployment, HTTPS, and centralized observability
-- [ ] End-to-end browser tests
+- [x] Playwright browser end-to-end test for Staff registration and animal patient registration
 
 ## License
 
