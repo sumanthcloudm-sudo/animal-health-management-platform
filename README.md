@@ -15,7 +15,7 @@ A portfolio-grade veterinary clinic management application built with **React + 
 - JWT authentication, BCrypt password hashing, and role-based API permissions
 - Audit events for animal, clinical-record, and vaccination changes
 - Staff self-registration with least-privilege Staff role
-- PostgreSQL-ready backend, with H2 for quick local development
+- PostgreSQL production profile with Flyway versioned schema migrations and H2 for local development
 - Unit tests and GitHub Actions CI
 
 ## Technology
@@ -47,21 +47,18 @@ animal-health-management-platform/
 
 ## Run locally
 
-### 1. Start the API (H2 profile)
+### Option A: Run the API and UI directly
+
+The default local profile uses an in-memory H2 database. Flyway applies the schema migration automatically when the API starts.
+
+Terminal 1:
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-API base URL: http://localhost:8080  
-Health endpoint: http://localhost:8080/actuator/health
-
-For local development, the backend uses a development-only JWT secret. Set a strong `JWT_SECRET` environment variable (at least 32 UTF-8 bytes) before any shared or deployed use.
-
-### 2. Start the web application
-
-In a second terminal:
+Terminal 2:
 
 ```bash
 cd frontend
@@ -69,22 +66,46 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally http://localhost:5173).
+Open http://localhost:5173. The API is at http://localhost:8080 and its health endpoint is http://localhost:8080/actuator/health.
 
-### 3. Use PostgreSQL (optional)
+The default JWT secret is for local development only. Set `JWT_SECRET` to a unique random value of at least 32 UTF-8 bytes before sharing the application.
+
+### Option B: Run the full Docker Compose stack
+
+Requirements: Docker Desktop or Docker Engine with the Compose plugin.
 
 From the repository root:
 
 ```bash
-docker compose up -d db
+cp .env.example .env
 ```
 
-Then start the backend with the PostgreSQL profile:
+Edit `.env` and replace both placeholder values. Use a strong database password and a unique random JWT secret of at least 32 UTF-8 bytes. Do not commit the real `.env` file.
+
+Build and start PostgreSQL, the Spring Boot API, and the React/Nginx frontend:
 
 ```bash
-cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+docker compose up --build -d
+docker compose ps
 ```
+
+Open http://localhost:3000. Nginx serves the React application and forwards `/api` requests to the backend. The API waits for PostgreSQL to become healthy, then Flyway creates the database schema before Hibernate validates it.
+
+Useful operations:
+
+```bash
+docker compose logs -f api
+docker compose logs -f web
+docker compose down
+```
+
+To remove the database volume and all local database data as well:
+
+```bash
+docker compose down -v
+```
+
+This last command is destructive. Do not use it if you need to keep the local PostgreSQL data.
 
 ## API overview
 
@@ -137,10 +158,12 @@ The application starts with an empty database. Register a few synthetic animal r
 ## Roadmap
 
 - [ ] Add a controlled administrator-provisioning process (public registration creates Staff only)
-- [ ] Authentication and role-based authorization
-- [ ] Audit history for clinical record changes
+- [x] JWT authentication and role-based API authorization
+- [x] Audit history for animal, clinical, and vaccination changes
+- [x] PostgreSQL configuration and Flyway schema migration
+- [x] Docker Compose stack for PostgreSQL, API, and web UI
 - [ ] Pagination and advanced filtering
-- [ ] Production deployment and observability
+- [ ] Production cloud deployment, HTTPS, and centralized observability
 - [ ] End-to-end browser tests
 
 ## License
