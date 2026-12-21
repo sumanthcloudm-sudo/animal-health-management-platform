@@ -46,16 +46,6 @@ jobs:
           printf 'DB_PASSWORD=ci-test-password\nJWT_SECRET=ci-only-secret-key-with-more-than-thirty-two-characters\n' > .env
       - name: Build and start PostgreSQL, API, and web
         run: docker compose up --build -d
-      - name: Install Playwright browser
-        working-directory: frontend
-        run: |
-          npm install
-          npx playwright install --with-deps chromium
-      - name: Run browser end-to-end test
-        working-directory: frontend
-        env:
-          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
-        run: npm run test:e2e
       - name: Verify services and authenticated API workflow
         env:
           TEST_USERNAME: ci-staff-${{ github.run_id }}
@@ -102,6 +92,17 @@ jobs:
           fi
 
           echo "Docker smoke test passed: PostgreSQL-backed registration, JWT access, anonymous rejection, and Staff audit restriction (HTTP $audit_status)."
+
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run browser end-to-end test
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: npm run test:e2e
       - name: Print diagnostics on failure
         if: failure()
         run: |
