@@ -2,6 +2,7 @@ package com.example.animalhealth.animal;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -22,6 +23,6 @@ public class AnimalController {
     @PutMapping("/{id}") public Animal update(@PathVariable Long id, @Valid @RequestBody AnimalRequest request) {
         return service.update(id, request);
     }
-    @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}") @PreAuthorize("hasRole('ADMIN')") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { service.delete(id); }
 }
