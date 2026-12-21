@@ -138,9 +138,58 @@ The API writes an audit event in the same database transaction when an animal is
 
 - Send `Authorization: Bearer <token>` with protected API requests.
 - Public registration at `/api/auth/register` creates Staff users only; it never accepts a role from the caller.
-- Authenticated users can read animal, clinical, and vaccination data. Veterinarians and administrators can create clinical records and vaccinations. Only administrators can delete animal or clinical records.
+- Any authenticated role can read animal, clinical-record, and vaccination data and can register or update animal profiles.
+- Veterinarians and administrators can create clinical records and vaccinations.
+- Only administrators can delete animal records, delete clinical records, and read the paginated audit history.
 - Administrator accounts must be provisioned through a controlled operator process; do not expose public administrator registration.
-- For production, replace the local H2 database, set a unique high-entropy `JWT_SECRET` through a secret manager, enable HTTPS, and add token refresh/revocation and audit controls.
+- For production, use PostgreSQL, set a unique high-entropy `JWT_SECRET` through a secret manager, enable HTTPS, and implement token refresh/revocation and centralized audit controls.
+
+## Verify the Docker deployment
+
+After completing the Docker Compose setup above, run these checks from the repository root.
+
+1. Confirm that all three services are running and healthy:
+
+```bash
+docker compose ps
+curl --fail http://localhost:3000/health
+curl --fail http://localhost:8080/actuator/health
+```
+
+2. Register a test Staff account. Use a new username if you run this more than once:
+
+```bash
+curl --fail --include --request POST http://localhost:3000/api/auth/register \
+  --header "Content-Type: application/json" \
+  --data '{"username":"demo-staff-01","password":"StrongPassword123"}'
+```
+
+The response should be HTTP 201 and contain a JWT token and the `STAFF` role. Copy the token from the response.
+
+3. Use the copied token to call a protected endpoint. Replace `YOUR_JWT_TOKEN` with the token returned above:
+
+```bash
+curl --include http://localhost:3000/api/animals \
+  --header "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+A successful authenticated request should return HTTP 200. A request without a token should return HTTP 401.
+
+4. Confirm that the API started with the PostgreSQL production profile and that Flyway completed before Hibernate schema validation:
+
+```bash
+docker compose logs api
+docker compose logs db
+```
+
+Look for successful application startup and Flyway migration output. If startup fails, inspect these logs before retrying.
+
+To stop the stack without deleting PostgreSQL data:
+
+```bash
+docker compose down
+```
+
 
 ## Engineering practices demonstrated
 
