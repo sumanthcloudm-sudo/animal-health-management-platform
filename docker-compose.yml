@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: animal-health-db
+    environment:
+      POSTGRES_DB: animalhealth
+      POSTGRES_USER: animalapp
+      POSTGRES_PASSWORD: animalapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - animal_health_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U animalapp -d animalhealth"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  animal_health_data:
