@@ -7,6 +7,7 @@ RUN mvn -B -q clean package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 appuser
 COPY --from=build /workspace/target/animal-health-api-1.0.0.jar app.jar
 USER 10001
