@@ -136,6 +136,19 @@ class AuthenticationSecurityIntegrationTest {
             .andExpect(status().isOk());
     }
 
+
+    @Test
+    void malformedBearerTokenIsRejectedAsUnauthorized() throws Exception {
+        mvc.perform(get("/api/animals").header("Authorization", "Bearer definitely-not-a-jwt"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void staffCannotDeleteAnimals() throws Exception {
+        mvc.perform(delete("/api/animals/99999").header("Authorization", "Bearer " + tokenFor("STAFF")))
+            .andExpect(status().isForbidden());
+    }
+
     private String tokenFor(String role) {
         String username = role.toLowerCase() + "-" + System.nanoTime();
         String passwordHash = passwordEncoder.encode("StrongPassword123");
