@@ -4,6 +4,72 @@ A portfolio-grade veterinary clinic management application built with **React + 
 
 > This is an independent educational portfolio project. It is not affiliated with, endorsed by, or an official product of Zoetis. Use synthetic data only; this application is not a medical device and does not provide veterinary diagnosis or treatment advice.
 
+## Project highlight: From fragmented animal-care information to a connected patient journey
+
+### The problem I wanted to solve
+
+Animal-care work is not just about registering an animal or recording one clinic visit. A care team needs to understand the patient's identity, who is responsible for the animal, what happened during previous visits, which vaccinations were given, and what follow-up is coming next.
+
+In a busy clinic, those details can be spread across separate screens, spreadsheets, paper notes, or conversations. When information is difficult to find or is not linked to the correct animal, staff may need to repeat questions, reconstruct history, or manually check whether a vaccination is due. A veterinarian who does not have a clear view of earlier care can lose valuable context. A manager may also struggle to see overdue follow-ups or understand which changes were made and by whom.
+
+This project addresses that workflow problem with one connected, role-aware animal health record: **one animal, one profile, and a visible care history.**
+
+> **The product idea:** Make the next correct action easier for the care team by bringing patient identity, owner information, clinical history, vaccination history, and upcoming-care signals together.
+
+### What I designed and resolved
+
+| Operational problem | What the application provides | Why it matters |
+|---|---|---|
+| Animal details are difficult to locate consistently | Searchable animal registry with species filtering and individual animal profiles | Staff can find the patient and review key details from one place. |
+| Owner details and patient history can become disconnected | Animal profile links patient information, owner contact details, clinical visits, and vaccinations | The team can understand the animal's context without piecing together separate lists. |
+| Clinical notes are hard to review across patients | Structured clinical-record workflow with animal-specific history filtering | A care provider can focus on the selected animal's recorded visits. |
+| Vaccination status is easy to overlook when tracked manually | Vaccination history, due-date tracking, upcoming list, and overdue indicators | The team gets a practical follow-up view instead of relying only on memory. |
+| Managers lack a quick operational snapshot | Dashboard counts for overdue vaccinations, vaccinations due in the next 30 days, and visits in the last 30 days | The dashboard highlights follow-up work and recent activity. |
+| Changes need accountability | Database audit events for supported animal, clinical-record, and vaccination operations | Administrators can review who performed recorded actions and when. |
+| Different users need different permissions | JWT authentication and Staff, Veterinarian, and Admin authorization rules | Access to clinical actions and administrative audit history is controlled by role. |
+| Local setup can differ between developers | Docker Compose stack with PostgreSQL, Spring Boot API, and React/Nginx web application; Flyway manages production-profile schema changes | The project can be started as a consistent multi-service environment. |
+| A feature can appear to work but fail in integration | Backend tests, frontend tests/build, PostgreSQL Docker smoke test, and Playwright browser workflow in GitHub Actions | Automated checks cover important layers of the application, not just compilation. |
+
+### The end-to-end workflow
+
+1. **Register the patient:** Staff creates an animal record and captures the relevant owner/contact information.
+2. **Open the animal's profile:** The team sees the patient details and the history associated with that animal.
+3. **Record care:** An authorized Veterinarian records a clinical visit or vaccination.
+4. **Review continuity:** The team filters clinical and vaccination records by animal instead of searching unrelated records.
+5. **Plan follow-up:** The dashboard surfaces overdue vaccinations and vaccinations due in the next 30 days, alongside recent visit activity.
+6. **Review accountability:** An Admin can inspect the available audit history for supported changes.
+
+The design is intentionally centered on the animal's longitudinal record rather than treating registration, visits, and vaccinations as unrelated CRUD screens.
+
+### Engineering decisions behind the solution
+
+- **Java 21 + Spring Boot:** REST APIs, service-layer business logic, request validation, dependency injection, and persistence.
+- **React + TypeScript + Vite:** A component-based user interface with typed API interactions and role-aware views.
+- **Spring Security + JWT + BCrypt:** Token-based authentication, hashed passwords, and server-side role authorization.
+- **H2 and PostgreSQL:** Lightweight local development with an in-memory database and a PostgreSQL-backed Docker deployment profile.
+- **Flyway + Hibernate validation:** Versioned database migrations in the PostgreSQL profile, with Hibernate validating the resulting schema rather than silently changing it.
+- **Docker Compose + Nginx:** A repeatable local stack in which the web application routes API requests to the backend.
+- **Automated tests + GitHub Actions:** Backend unit tests, frontend tests and build, a PostgreSQL-backed Docker smoke workflow, and a Playwright end-to-end user journey.
+- **OOP and maintainable design:** Separation between controllers, services, and persistence; focused responsibilities; dependency injection; and a Strategy contract for vaccination-status calculation.
+
+### What makes this project meaningful
+
+The important part is not the number of screens. It is the connection between the workflows:
+
+- A vaccination belongs to an identifiable animal, not just a row in a generic list.
+- A clinical visit contributes to that animal's history.
+- The dashboard turns stored dates and visits into follow-up visibility.
+- Role rules distinguish everyday staff work from veterinarian and administrator responsibilities.
+- Automated integration checks exercise the application across its UI, API, and database boundary.
+
+That is the product thinking behind the implementation: **capture information once, connect it to the right patient, make its history easier to review, and make follow-up work visible.**
+
+### Scope and honesty
+
+This is an independently developed educational portfolio application inspired by common animal-health and veterinary practice workflows. It is not a Zoetis product, a deployment for a real clinic, or a validated clinical system. It uses synthetic data and does not diagnose animals or recommend treatment.
+
+The current scope demonstrates patient registration, clinical records, vaccination tracking, dashboard visibility, role-based access, and application audit events. It does not claim to provide appointment scheduling, billing, pharmacy/inventory, laboratory integrations, external medical-device integrations, or production-grade tamper-proof audit storage. The audit events are database records; a production deployment would need separately controlled append-only log storage, operational monitoring, backup/recovery, privacy controls, and security review.
+
 ## Features
 
 - Animal patient registry with search and species filtering
