@@ -93,6 +93,13 @@ mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 | GET | `/api/dashboard/summary` | Dashboard counts |
 | GET | `/api/vaccinations` | List vaccination records |
 | POST | `/api/vaccinations` | Record a vaccination |
+| GET | `/api/vaccinations?animalId={id}` | List vaccinations for an animal |
+| GET | `/api/vaccinations?upcoming=true` | List vaccinations due in the next 90 days |
+| GET | `/api/clinical-records` | List clinical records |
+| GET | `/api/clinical-records?animalId={id}` | List clinical records for one animal |
+| GET | `/api/clinical-records/{id}` | Get one clinical record |
+| POST | `/api/clinical-records` | Create a clinical visit record |
+| DELETE | `/api/clinical-records/{id}` | Delete a clinical record |
 
 ## Engineering practices demonstrated
 
