@@ -3,8 +3,10 @@ package com.example.animalhealth.audit;
 import org.springframework.data.domain.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
+@SecurityRequirement(name = "bearerAuth")
 @RequestMapping("/api/audit")
 public class AuditController {
  private final AuditService audit;
