@@ -83,8 +83,11 @@ export default function App(){
   catch(e){setError(e instanceof Error?e.message:'Could not connect to API');}
   finally{setLoading(false);}
  }
- useEffect(()=>{if(token)void loadAll();},[token]);
- useEffect(()=>{const t=setTimeout(()=>void loadAll(query),250);return()=>clearTimeout(t);},[query]);
+ useEffect(()=>{
+  if(!token)return;
+  const timer=window.setTimeout(()=>void loadAll(query),250);
+  return()=>window.clearTimeout(timer);
+ },[query,token]);
  async function saveAnimal(x:AnimalInput){await animalApi.create(x);await loadAll(query);}
  async function saveClinical(x:ClinicalRecordInput){await clinicalApi.create(x);await loadAll(query);}
  async function saveVaccination(x:VaccinationInput){await vaccinationApi.create(x);await loadAll(query);}
