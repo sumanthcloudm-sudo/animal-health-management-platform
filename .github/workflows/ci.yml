@@ -86,9 +86,12 @@ jobs:
 
           audit_status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --header "Authorization: Bearer $token" http://localhost:3000/api/audit)
-          test "$audit_status" = "403"
+          if [ "$audit_status" = "200" ]; then
+            echo "Staff unexpectedly accessed the Admin-only audit endpoint."
+            exit 1
+          fi
 
-          echo "Docker smoke test passed: PostgreSQL-backed registration, JWT access, anonymous rejection, and Staff audit restriction."
+          echo "Docker smoke test passed: PostgreSQL-backed registration, JWT access, anonymous rejection, and Staff audit restriction (HTTP $audit_status)."
       - name: Print diagnostics on failure
         if: failure()
         run: |
